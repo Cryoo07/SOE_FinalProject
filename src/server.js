@@ -229,7 +229,7 @@ app.get('/api/admin/overview', requireAdmin, async (req, res) => {
   }
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 const port = Number(process.env.PORT || 3000);
 async function start() {

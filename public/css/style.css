@@ -540,6 +540,127 @@ input[type="password"]:focus{
   text-decoration:none;
 }
 
+.game-page{
+  background:
+    radial-gradient(ellipse at 10% 12%,rgba(255,215,74,.16),transparent 25%),
+    linear-gradient(135deg,#fff9e8 0%,#edf6df 100%);
+}
+
+.game-page .site-header{
+  background:#284b35;
+  box-shadow:0 3px 14px rgba(34,65,43,.18);
+}
+
+.game-page .brand{
+  color:#ffe16b;
+}
+
+.game-page .site-nav a{
+  color:#e4eedf;
+}
+
+.game-page .site-nav a:hover,
+.game-page .site-nav a[aria-current="page"]{
+  background:rgba(255,255,255,.13);
+  color:#ffe16b;
+}
+
+.game-page .profile-trigger{
+  border-color:rgba(255,255,255,.2);
+  background:#365d43;
+  color:#fff;
+}
+
+.game-page .profile-trigger:hover{
+  background:#416b4f;
+}
+
+.game-page .avatar{
+  background:#ffe16b;
+  color:#284b35;
+}
+
+.game-page .game-container{
+  position:relative;
+}
+
+.game-tagline{
+  margin-top:8px;
+  color:#52754c;
+  font-size:.95rem;
+  font-weight:700;
+}
+
+.game-page .game-card{
+  border:1px solid #e6edcf;
+  border-top:5px solid #83a843;
+  border-radius:18px;
+  background:rgba(255,255,255,.94);
+  box-shadow:0 14px 36px rgba(51,77,43,.12);
+}
+
+.game-page .game-header h2{
+  color:#304c33;
+}
+
+.game-stats{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.game-page .score{
+  background:#f0f5e8;
+  color:#54743b;
+}
+
+.game-timer{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 13px;
+  border:1px solid #f0df9e;
+  border-radius:20px;
+  background:#fff8dc;
+  color:#806719;
+  font-variant-numeric:tabular-nums;
+  font-weight:800;
+  transition:background .2s ease,color .2s ease;
+}
+
+.game-timer.is-urgent,
+.game-timer.is-expired{
+  border-color:#efc0a9;
+  background:#fff0e8;
+  color:#b64b2b;
+}
+
+.game-page #banana-img{
+  border-color:#e8edda;
+  background:#fbfdf7;
+}
+
+.game-page .answer-box input:focus{
+  border-color:#83a843;
+}
+
+.game-page .answer-box .btn{
+  background:#dcae22;
+  color:#30280c;
+}
+
+.game-page .answer-box .btn:hover{
+  background:#c99b16;
+}
+
+.game-page .next-btn{
+  background:#527b49;
+}
+
+.game-page .next-btn:hover{
+  background:#3f6538;
+}
+
 @media(max-width:680px){
   .site-header{
     padding:0 14px;
@@ -574,6 +695,20 @@ input[type="password"]:focus{
 
   .game-container{
     max-width:600px;
+  }
+
+  .game-header{
+    align-items:flex-start;
+    gap:14px;
+  }
+
+  .game-stats{
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+
+  .game-page .game-card{
+    padding:24px 18px;
   }
 
   .leaderboard-page,

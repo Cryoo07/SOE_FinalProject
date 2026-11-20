@@ -2,6 +2,9 @@
 
 let currentPuzzle = null;
 let score = 0;
+const roundDuration = 30;
+let roundDeadline = null;
+let timerInterval = null;
 
 const userWelcome = document.getElementById('user-welcome');
 const gameCard = document.getElementById('game-card');
@@ -12,6 +15,8 @@ const submitBtn = document.getElementById('submit-answer');
 const gameMsg = document.getElementById('game-msg');
 const scoreSpan = document.getElementById('score');
 const nextBtn = document.getElementById('next-btn');
+const gameTimer = document.getElementById('game-timer');
+const timerDisplay = document.getElementById('timer-display');
 
 async function apiRequest(url, options) {
   const response = await fetch(url, options);
@@ -48,10 +53,17 @@ async function init() {
 async function loadPuzzle() {
   try {
     currentPuzzle = null;
+    stopRoundTimer();
     gameMsg.textContent = 'Loading puzzle...';
     gameMsg.className = 'game-msg';
     if (answerInput) answerInput.value = '';
-    if (submitBtn) submitBtn.disabled = false;
+    if (answerInput) answerInput.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
+    if (timerDisplay) timerDisplay.textContent = '--:--';
+    if (gameTimer) {
+      gameTimer.classList.remove('is-urgent', 'is-expired');
+      gameTimer.setAttribute('aria-label', 'Timer starts when the puzzle is ready');
+    }
     let data = null;
 
     try {
@@ -76,6 +88,9 @@ async function loadPuzzle() {
       bananaImg.src = data.question || '';
     }
     gameMsg.textContent = '';
+    if (answerInput) answerInput.disabled = false;
+    if (submitBtn) submitBtn.disabled = false;
+    startRoundTimer();
   } catch (e) {
     gameMsg.textContent = 'Failed to load puzzle. Try again.';
     gameMsg.className = 'game-msg wrong';
@@ -83,11 +98,49 @@ async function loadPuzzle() {
   }
 }
 
+function stopRoundTimer() {
+  if (timerInterval !== null) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  roundDeadline = null;
+}
+
+function updateTimer() {
+  if (roundDeadline === null) return;
+  const secondsRemaining = Math.ceil(Math.max(0, roundDeadline - Date.now()) / 1000);
+  if (timerDisplay) timerDisplay.textContent = `0:${String(secondsRemaining).padStart(2, '0')}`;
+  if (gameTimer) {
+    gameTimer.setAttribute('aria-label', `Time remaining: ${secondsRemaining} seconds`);
+    gameTimer.classList.toggle('is-urgent', secondsRemaining <= 10 && secondsRemaining > 0);
+  }
+  if (secondsRemaining === 0) {
+    stopRoundTimer();
+    if (answerInput) answerInput.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
+    if (gameTimer) gameTimer.classList.add('is-expired');
+    gameMsg.textContent = "Time's up! This puzzle is a dud. Try the next one.";
+    gameMsg.className = 'game-msg wrong';
+  }
+}
+
+function startRoundTimer() {
+  roundDeadline = Date.now() + roundDuration * 1000;
+  updateTimer();
+  timerInterval = setInterval(updateTimer, 250);
+}
+
 async function checkAnswer() {
-  if (!currentPuzzle) return;
+  if (!currentPuzzle || !submitBtn || submitBtn.disabled) return;
+  if (roundDeadline === null || Date.now() >= roundDeadline) {
+    updateTimer();
+    return;
+  }
+  stopRoundTimer();
   const userAnswer = answerInput ? answerInput.value.trim() : '';
   const solution = currentPuzzle.solution;
-  if (submitBtn) submitBtn.disabled = true;
+  submitBtn.disabled = true;
+  if (answerInput) answerInput.disabled = true;
 
   const isCorrect = String(userAnswer) === String(solution);
   if (isCorrect) {

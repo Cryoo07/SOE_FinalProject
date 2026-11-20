@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Banana Game - Play</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
+<body class="game-page">
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="game.html">🍌 Banana Game</a>
@@ -35,12 +35,19 @@
   <div class="game-container">
     <div class="user-info">
       <p id="user-welcome">Please log in to play</p>
+      <p class="game-tagline">🍃 Welcome to the Banana Grove 🍌</p>
     </div>
 
     <div class="game-card" id="game-card" style="display:none;">
       <div class="game-header">
         <h2>Guess the Answer</h2>
-        <div class="score">Score: <span id="score">0</span></div>
+        <div class="game-stats">
+          <div class="game-timer" id="game-timer" role="timer" aria-label="Time remaining: 30 seconds">
+            <span aria-hidden="true">⏱</span>
+            <span id="timer-display">0:30</span>
+          </div>
+          <div class="score">Score: <span id="score">0</span></div>
+        </div>
       </div>
 
       <img id="banana-img" src="" alt="Banana puzzle">
@@ -63,7 +70,7 @@
     </div>
   </div>
 
-  <script src="game.js"></script>
-  <script src="profile.js"></script>
+  <script src="/js/game.js"></script>
+  <script src="/js/profile.js"></script>
 </body>
 </html>
