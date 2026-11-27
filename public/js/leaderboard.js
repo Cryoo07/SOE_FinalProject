@@ -1,3 +1,12 @@
+// Leaderboard rendering.
+//
+// Nodes are built with createElement/textContent rather than innerHTML so that
+// usernames are never interpreted as markup (XSS defence).
+//
+// Reference: textContent vs innerHTML -
+// https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent
+// Generative AI assistance was used while developing this file.
+
 async function loadLeaderboard() {
   const status = document.getElementById('leaderboard-status');
   const list = document.getElementById('leaderboard-list');
