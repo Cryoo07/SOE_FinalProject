@@ -1,8 +1,14 @@
-// Game logic with the Banana API and PostgreSQL-backed application API.
+// Game logic.
+//
+// The browser never sees a puzzle solution before submitting an answer and
+// never computes the score: both come from the Express API, which fetches the
+// puzzle from the Banana API and keeps the solution in the session.
+//
+// Reference: Banana API documentation - https://marcconrad.com/uob/banana/doc.php
+// Reference: Fetch API - https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API
+// Generative AI assistance was used while developing this file.
 
-let currentPuzzle = null;
-let score = 0;
-const roundDuration = 30;
+let currentToken = null;
 let roundDeadline = null;
 let timerInterval = null;
 
@@ -22,79 +28,75 @@ async function apiRequest(url, options) {
   const response = await fetch(url, options);
   const result = await response.json();
   if (!response.ok) {
-    throw new Error(result.error || 'Request failed');
+    const error = new Error(result.error || 'Request failed');
+    error.status = response.status;
+    throw error;
   }
   return result;
+}
+
+function showLoginRequired(heading) {
+  userWelcome.textContent = 'Please log in to play';
+  gameCard.style.display = 'none';
+  loginPrompt.style.display = 'block';
+  if (heading) loginPrompt.querySelector('h2').textContent = heading;
+}
+
+function setControlsEnabled(enabled) {
+  if (answerInput) answerInput.disabled = !enabled;
+  if (submitBtn) submitBtn.disabled = !enabled;
 }
 
 async function init() {
   try {
     const user = await apiRequest('/api/me');
     if (!user.loggedIn) {
-      userWelcome.textContent = 'Please log in to play';
-      gameCard.style.display = 'none';
-      loginPrompt.style.display = 'block';
+      showLoginRequired();
       return;
     }
 
     userWelcome.textContent = `Welcome, ${user.username}!`;
     gameCard.style.display = 'block';
     loginPrompt.style.display = 'none';
+    if (scoreSpan) scoreSpan.textContent = user.score;
     await loadPuzzle();
   } catch (error) {
-    userWelcome.textContent = 'Could not connect to the server. Please try again.';
-    gameCard.style.display = 'none';
-    loginPrompt.style.display = 'block';
-    loginPrompt.querySelector('h2').textContent = 'Server unavailable';
     console.error(error);
+    showLoginRequired('Server unavailable');
   }
 }
 
 async function loadPuzzle() {
+  currentToken = null;
+  stopRoundTimer();
+  gameMsg.textContent = 'Loading puzzle...';
+  gameMsg.className = 'game-msg';
+  setControlsEnabled(false);
+  if (answerInput) answerInput.value = '';
+  if (timerDisplay) timerDisplay.textContent = '--:--';
+  if (gameTimer) {
+    gameTimer.classList.remove('is-urgent', 'is-expired');
+    gameTimer.setAttribute('aria-label', 'Timer starts when the puzzle is ready');
+  }
+
   try {
-    currentPuzzle = null;
-    stopRoundTimer();
-    gameMsg.textContent = 'Loading puzzle...';
-    gameMsg.className = 'game-msg';
-    if (answerInput) answerInput.value = '';
-    if (answerInput) answerInput.disabled = true;
-    if (submitBtn) submitBtn.disabled = true;
-    if (timerDisplay) timerDisplay.textContent = '--:--';
-    if (gameTimer) {
-      gameTimer.classList.remove('is-urgent', 'is-expired');
-      gameTimer.setAttribute('aria-label', 'Timer starts when the puzzle is ready');
-    }
-    let data = null;
-
-    try {
-      const res = await fetch('https://marcconrad.com/uob/banana/api.php?_=' + Date.now(), { cache: 'no-store' });
-      if (res.ok) {
-        data = await res.json();
-      } else {
-        throw new Error('direct failed');
-      }
-    } catch (err) {
-      const proxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://marcconrad.com/uob/banana/api.php') + '&_=' + Date.now();
-      const res2 = await fetch(proxy, { cache: 'no-store' });
-      if (!res2.ok) throw new Error('proxy failed');
-      data = await res2.json();
-    }
-
-    if (!data || !data.question || data.solution === undefined) {
-      throw new Error('Puzzle API returned an invalid puzzle');
-    }
-    currentPuzzle = data;
+    const puzzle = await apiRequest('/api/puzzle');
+    currentToken = puzzle.token;
     if (bananaImg) {
-      bananaImg.src = data.question || '';
+      bananaImg.src = puzzle.image;
+      bananaImg.alt = 'Banana puzzle - work out the missing value';
     }
     gameMsg.textContent = '';
-    if (answerInput) answerInput.disabled = false;
-    if (submitBtn) submitBtn.disabled = false;
-    startRoundTimer();
-  } catch (e) {
-    gameMsg.textContent = 'Failed to load puzzle. Try again.';
+    setControlsEnabled(true);
+    if (answerInput) answerInput.focus();
+    startRoundTimer(puzzle.seconds);
+  } catch (error) {
+    if (error.status === 401) {
+      showLoginRequired();
+      return;
+    }
+    gameMsg.textContent = error.message || 'Failed to load puzzle. Try again.';
     gameMsg.className = 'game-msg wrong';
-    console.error(e);
   }
 }
 
@@ -116,52 +118,64 @@ function updateTimer() {
   }
   if (secondsRemaining === 0) {
     stopRoundTimer();
-    if (answerInput) answerInput.disabled = true;
-    if (submitBtn) submitBtn.disabled = true;
+    setControlsEnabled(false);
     if (gameTimer) gameTimer.classList.add('is-expired');
     gameMsg.textContent = "Time's up! This puzzle is a dud. Try the next one.";
     gameMsg.className = 'game-msg wrong';
   }
 }
 
-function startRoundTimer() {
-  roundDeadline = Date.now() + roundDuration * 1000;
+function startRoundTimer(seconds) {
+  const duration = Number.isFinite(seconds) && seconds > 0 ? seconds : 30;
+  roundDeadline = Date.now() + duration * 1000;
   updateTimer();
   timerInterval = setInterval(updateTimer, 250);
 }
 
 async function checkAnswer() {
-  if (!currentPuzzle || !submitBtn || submitBtn.disabled) return;
-  if (roundDeadline === null || Date.now() >= roundDeadline) {
-    updateTimer();
+  if (!currentToken || !submitBtn || submitBtn.disabled) return;
+
+  const answer = answerInput ? answerInput.value.trim() : '';
+  if (!answer) {
+    gameMsg.textContent = 'Type an answer first.';
+    gameMsg.className = 'game-msg wrong';
     return;
   }
-  stopRoundTimer();
-  const userAnswer = answerInput ? answerInput.value.trim() : '';
-  const solution = currentPuzzle.solution;
-  submitBtn.disabled = true;
-  if (answerInput) answerInput.disabled = true;
 
-  const isCorrect = String(userAnswer) === String(solution);
-  if (isCorrect) {
-    score++;
-    if (scoreSpan) scoreSpan.textContent = score;
-    gameMsg.textContent = 'Correct! Well done!';
-    gameMsg.className = 'game-msg correct';
-  } else {
-    gameMsg.textContent = `Wrong! The answer is: ${solution}`;
-    gameMsg.className = 'game-msg wrong';
-  }
+  stopRoundTimer();
+  setControlsEnabled(false);
+  const token = currentToken;
+  currentToken = null;
+
   try {
-    await apiRequest('/api/scores', {
+    const result = await apiRequest('/api/rounds', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ score })
+      body: JSON.stringify({ token, answer })
     });
+
+    if (scoreSpan) scoreSpan.textContent = result.score;
+    if (result.correct) {
+      gameMsg.textContent = `Correct! Score is now ${result.score}.`;
+      gameMsg.className = 'game-msg correct';
+    } else {
+      gameMsg.textContent = `Wrong! The answer is: ${result.solution}`;
+      gameMsg.className = 'game-msg wrong';
+    }
   } catch (error) {
-    gameMsg.textContent += ' Score could not be saved: ' + error.message;
+    if (error.status === 401) {
+      showLoginRequired();
+      return;
+    }
+    if (error.status === 410) {
+      if (gameTimer) gameTimer.classList.add('is-expired');
+      gameMsg.textContent = "Too late - the round had already expired. Try the next one.";
+    } else if (error.status === 409) {
+      gameMsg.textContent = 'That puzzle was already submitted. Load the next one.';
+    } else {
+      gameMsg.textContent = error.message || 'Could not submit the answer.';
+    }
     gameMsg.className = 'game-msg wrong';
-    console.error(error);
   }
 }
 
@@ -169,8 +183,8 @@ if (submitBtn) {
   submitBtn.onclick = () => { checkAnswer(); };
 }
 if (answerInput) {
-  answerInput.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter' && !submitBtn.disabled) {
+  answerInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && submitBtn && !submitBtn.disabled) {
       e.preventDefault();
       checkAnswer();
     }
