@@ -1,3 +1,13 @@
+/* Banana Quiz - single stylesheet shared by every page.
+ *
+ * Organisation: base/reset, layout, shared components, page-specific blocks.
+ * Uses CSS custom properties and flexbox; no framework or build step.
+ *
+ * References: MDN CSS custom properties -
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties
+ * Generative AI assistance was used while developing this file.
+ */
+
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
 
 body{

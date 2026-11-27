@@ -1,3 +1,11 @@
+// Administrator overview page.
+//
+// Access is decided by the server (/api/admin/overview returns 403 for
+// non-admins); hiding the navigation link is only a convenience, not security.
+//
+// Reference: Fetch API - https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API
+// Generative AI assistance was used while developing this file.
+
 async function loadAdminSection() {
   const status = document.getElementById('admin-status');
   const stats = document.getElementById('admin-stats');

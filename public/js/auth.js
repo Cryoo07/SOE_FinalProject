@@ -1,3 +1,12 @@
+// Login and registration form handling.
+//
+// The forms post JSON to the Express API (/api/login, /api/register); the
+// response is a session cookie, not a token stored in the page.
+//
+// Reference: Fetch API - https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API
+// Reference: FormData - https://developer.mozilla.org/en-US/docs/Web/API/FormData
+// Generative AI assistance was used while developing this file.
+
 async function submitAuthForm(form, endpoint, messageElement, onSuccess) {
   form.addEventListener('submit', async function (event) {
     event.preventDefault();

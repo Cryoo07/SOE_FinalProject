@@ -1,3 +1,11 @@
+// Shared profile dialog and navigation state, loaded by every page.
+//
+// Virtual identity note: the browser never reads the session cookie (it is
+// httpOnly); it only asks /api/me who it is currently talking to.
+//
+// Reference: <dialog> element - https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
+// Generative AI assistance was used while developing this file.
+
 const profileTrigger = document.getElementById('profile-trigger');
 const profileDialog = document.getElementById('profile-dialog');
 const profileContent = document.getElementById('profile-content');
