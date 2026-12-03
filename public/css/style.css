@@ -1,250 +1,91 @@
 /* Banana Quiz - single stylesheet shared by every page.
  *
- * Organisation: base/reset, layout, shared components, page-specific blocks.
- * Uses CSS custom properties and flexbox; no framework or build step.
+ * Organisation:
+ *   1. Design tokens (CSS custom properties)
+ *   2. Base / reset
+ *   3. Header, navigation and profile dialog
+ *   4. Buttons, forms and feedback
+ *   5. Cards and page layout
+ *   6. Game screen
+ *   7. Leaderboard and admin
+ *   8. Responsive rules
  *
  * References: MDN CSS custom properties -
  * https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties
  * Generative AI assistance was used while developing this file.
  */
 
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+/* 1. Design tokens ------------------------------------------------------- */
+:root{
+  --leaf-900:#22412d;
+  --leaf-800:#284b35;
+  --leaf-700:#33593f;
+  --leaf-600:#3f6b4a;
+  --leaf-500:#527b49;
+  --leaf-300:#9dbb72;
+  --leaf-200:#dbe9c6;
+  --leaf-100:#eaf2df;
+  --leaf-050:#f4f9ec;
+
+  --banana-500:#f2c218;
+  --banana-400:#ffd93d;
+  --banana-200:#ffe89a;
+  --banana-100:#fff6d6;
+
+  --cream:#fdfbf1;
+  --ink:#25352a;
+  --ink-soft:#5b6b5e;
+  --ink-muted:#7d8a7f;
+  --line:#e4ead8;
+  --line-strong:#d3dcc2;
+
+  --danger:#b4462c;
+  --danger-bg:#fdeee8;
+  --success:#3f7a3a;
+  --success-bg:#eef7e6;
+
+  --radius:18px;
+  --shadow:0 14px 34px rgba(41,68,48,.10);
+  --shadow-sm:0 2px 10px rgba(41,68,48,.07);
+}
+
+/* 2. Base / reset -------------------------------------------------------- */
+*{box-sizing:border-box;margin:0;padding:0}
 
 body{
-  background:linear-gradient(135deg,#f7f9fc 0%,#e8f4ff 100%);
   min-height:100vh;
   display:flex;
   flex-direction:column;
   align-items:center;
-  color:#222;
+  font-family:Arial,Helvetica,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 6%,rgba(255,217,61,.22),transparent 42%),
+    radial-gradient(circle at 88% 0%,rgba(157,187,114,.20),transparent 40%),
+    linear-gradient(160deg,var(--cream) 0%,#f3f8ea 55%,#eaf3dd 100%);
+  background-attachment:fixed;
 }
 
-header{
-  width:100%;
-  background:#fff;
-  box-shadow:0 2px 8px rgba(0,0,0,0.05);
-  padding:16px 0;
-  margin-bottom:30px;
-}
+a{color:var(--leaf-600)}
 
-header h1{
-  text-align:center;
-  color:#2f6fed;
-}
+::selection{background:var(--banana-200);color:var(--leaf-900)}
 
-nav{
-  display:flex;
-  justify-content:center;
-  gap:20px;
-  margin-top:10px;
-}
+:focus-visible{outline:3px solid rgba(82,123,73,.45);outline-offset:2px}
 
-nav a{
-  color:#2f6fed;
-  text-decoration:none;
-  font-weight:bold;
-}
+/* The hidden attribute must win over component display rules (e.g. the admin
+   stat grid), otherwise unauthorised users see empty panels. */
+[hidden]{display:none !important}
 
-nav a:hover{
-  text-decoration:underline;
-}
-
-.container{
-  width:100%;
-  max-width:500px;
-  padding:0 20px;
-}
-
-.card{
-  background:#fff;
-  border-radius:12px;
-  box-shadow:0 4px 20px rgba(0,0,0,0.08);
-  padding:32px;
-  margin-bottom:20px;
-}
-
-.card h2{
-  text-align:center;
-  margin-bottom:24px;
-  color:#333;
-}
-
-.form-group{
-  margin-bottom:16px;
-}
-
-.form-group label{
-  display:block;
-  margin-bottom:6px;
-  font-weight:bold;
-  color:#555;
-}
-
-input[type="text"],
-input[type="password"]{
-  width:100%;
-  padding:10px 12px;
-  border:1px solid #ddd;
-  border-radius:8px;
-  font-size:1rem;
-  transition:border 0.2s;
-}
-
-input[type="text"]:focus,
-input[type="password"]:focus{
-  outline:none;
-  border-color:#2f6fed;
-}
-
-.btn{
-  width:100%;
-  padding:12px;
-  background:#2f6fed;
-  color:#fff;
-  border:none;
-  border-radius:8px;
-  font-size:1rem;
-  cursor:pointer;
-  font-weight:bold;
-  transition:background 0.2s;
-}
-
-.btn:hover{
-  background:#1f55c4;
-}
-
-.btn-secondary{
-  background:#6c757d;
-}
-
-.btn-secondary:hover{
-  background:#545b62;
-}
-
-.link-text{
-  text-align:center;
-  margin-top:16px;
-  color:#666;
-}
-
-.link-text a{
-  color:#2f6fed;
-  text-decoration:none;
-  font-weight:bold;
-}
-
-.link-text a:hover{
-  text-decoration:underline;
-}
-
-.msg{
-  text-align:center;
-  margin-top:12px;
-  font-weight:bold;
-  min-height:24px;
-}
-
-.msg.error{
-  color:#dc3545;
-}
-
-.msg.success{
-  color:#28a745;
-}
-
-.game-container{
-  width:100%;
-  max-width:700px;
-  padding:0 20px;
-}
-
-.game-card{
-  background:#fff;
-  border-radius:12px;
-  box-shadow:0 4px 20px rgba(0,0,0,0.08);
-  padding:32px;
-  text-align:center;
-}
-
-.game-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:24px;
-}
-
-.game-header h2{
-  color:#333;
-}
-
-.score{
-  background:#f0f7ff;
-  padding:8px 16px;
-  border-radius:20px;
-  color:#2f6fed;
-  font-weight:bold;
-}
-
-#banana-img{
-  max-width:100%;
-  height:auto;
-  display:block;
-  margin:20px auto;
-  border-radius:8px;
-  border:2px solid #f0f0f0;
-}
-
-.answer-box{
-  display:flex;
-  gap:10px;
-  margin:24px 0;
-  max-width:400px;
-  margin-left:auto;
-  margin-right:auto;
-}
-
-.answer-box input{
-  flex:1;
-}
-
-.answer-box .btn{
-  width:auto;
-  padding:10px 24px;
-}
-
-.game-msg{
-  font-weight:bold;
-  min-height:24px;
-  margin:12px 0;
-}
-
-.game-msg.correct{
-  color:#28a745;
-}
-
-.game-msg.wrong{
-  color:#dc3545;
-}
-
-.next-btn{
-  background:#28a745;
-  width:auto;
-  padding:10px 32px;
-}
-
-.next-btn:hover{
-  background:#218838;
-}
-
-.user-info{
-  text-align:center;
-  margin-bottom:20px;
-  color:#666;
-}
-
+/* 3. Header, navigation and profile dialog ------------------------------- */
 .site-header{
+  position:sticky;
+  top:0;
+  z-index:10;
+  width:100%;
   padding:0 24px;
   margin-bottom:32px;
+  background:var(--leaf-800);
+  box-shadow:0 3px 14px rgba(34,65,43,.18);
 }
 
 .header-inner{
@@ -259,9 +100,10 @@ input[type="password"]:focus{
 }
 
 .brand{
-  color:#2454c6;
+  color:var(--banana-400);
   font-size:1.2rem;
   font-weight:800;
+  letter-spacing:.01em;
   text-decoration:none;
   white-space:nowrap;
 }
@@ -277,7 +119,7 @@ input[type="password"]:focus{
 .site-nav a{
   padding:10px 14px;
   border-radius:9px;
-  color:#596579;
+  color:#e4eedf;
   font-size:.95rem;
   text-decoration:none;
   transition:background .15s ease,color .15s ease;
@@ -285,33 +127,29 @@ input[type="password"]:focus{
 
 .site-nav a:hover,
 .site-nav a[aria-current="page"]{
-  background:#edf3ff;
-  color:#2454c6;
+  background:rgba(255,255,255,.13);
+  color:var(--banana-400);
   text-decoration:none;
 }
 
-.site-nav a[hidden]{
-  display:none;
-}
+.site-nav a[hidden]{display:none}
 
 .profile-trigger{
   display:flex;
   align-items:center;
   gap:9px;
   padding:6px 12px 6px 6px;
-  border:1px solid #e1e7f0;
+  border:1px solid rgba(255,255,255,.22);
   border-radius:999px;
-  background:#fff;
-  color:#263246;
+  background:rgba(255,255,255,.10);
+  color:#fff;
   font-weight:700;
   cursor:pointer;
   white-space:nowrap;
+  transition:background .15s ease;
 }
 
-.profile-trigger:hover{
-  border-color:#a9bfef;
-  background:#f8faff;
-}
+.profile-trigger:hover{background:rgba(255,255,255,.18)}
 
 .avatar{
   width:34px;
@@ -319,8 +157,8 @@ input[type="password"]:focus{
   display:grid;
   place-items:center;
   border-radius:50%;
-  background:#e9efff;
-  color:#2454c6;
+  background:var(--banana-400);
+  color:var(--leaf-900);
   font-weight:800;
 }
 
@@ -330,9 +168,11 @@ input[type="password"]:focus{
   max-height:calc(100vh - 32px);
   margin:auto;
   padding:24px;
-  border:1px solid #e4e9f1;
-  border-radius:18px;
-  color:#253047;
+  border:1px solid var(--line);
+  border-top:5px solid var(--banana-400);
+  border-radius:var(--radius);
+  background:var(--cream);
+  color:var(--ink);
   box-shadow:0 24px 80px rgba(27,42,70,.22);
 }
 
@@ -351,6 +191,8 @@ input[type="password"]:focus{
 
 .profile-panel-header h2{
   margin:0;
+  color:var(--leaf-900);
+  font-size:1.3rem;
 }
 
 .icon-button{
@@ -358,15 +200,18 @@ input[type="password"]:focus{
   height:36px;
   border:0;
   border-radius:50%;
-  background:#f1f4f9;
-  color:#526078;
+  background:var(--leaf-100);
+  color:var(--leaf-700);
   font-size:1.5rem;
+  line-height:1;
   cursor:pointer;
 }
 
+.icon-button:hover{background:var(--leaf-200)}
+
 .profile-username{
   margin-bottom:18px;
-  color:#263246;
+  color:var(--leaf-900);
   font-size:1.25rem;
   font-weight:800;
 }
@@ -375,8 +220,9 @@ input[type="password"]:focus{
   display:grid;
   gap:4px;
   padding:4px 16px;
-  border:1px solid #e9edf4;
+  border:1px solid var(--line);
   border-radius:12px;
+  background:#fff;
 }
 
 .profile-detail{
@@ -384,16 +230,12 @@ input[type="password"]:focus{
   justify-content:space-between;
   gap:16px;
   padding:12px 0;
-  border-bottom:1px solid #eef1f6;
+  border-bottom:1px solid var(--line);
 }
 
-.profile-detail:last-child{
-  border-bottom:0;
-}
+.profile-detail:last-child{border-bottom:0}
 
-.profile-detail strong{
-  text-align:right;
-}
+.profile-detail strong{text-align:right}
 
 .profile-actions{
   display:grid;
@@ -407,27 +249,113 @@ input[type="password"]:focus{
   text-decoration:none;
 }
 
-.btn-secondary{
-  background:#edf1f7;
-  color:#33415a;
+.muted{
+  color:var(--ink-muted);
+  line-height:1.6;
 }
 
-.btn-secondary:hover{
-  background:#dfe6f0;
+/* 4. Buttons, forms and feedback ----------------------------------------- */
+.btn{
+  width:100%;
+  padding:12px;
+  border:1px solid rgba(0,0,0,.06);
+  border-radius:10px;
+  background:var(--banana-400);
+  color:var(--leaf-900);
+  font-size:1rem;
+  font-weight:800;
+  cursor:pointer;
+  transition:background .15s ease,transform .1s ease;
 }
+
+.btn:hover{background:var(--banana-500)}
+
+.btn:active{transform:translateY(1px)}
+
+.btn:disabled{
+  cursor:not-allowed;
+  opacity:.6;
+}
+
+.btn-secondary{
+  border-color:var(--line-strong);
+  background:var(--leaf-100);
+  color:var(--leaf-800);
+}
+
+.btn-secondary:hover{background:var(--leaf-200)}
 
 .btn-danger{
-  background:#fff1f0;
-  color:#bf3434;
+  border-color:#f3d6cd;
+  background:var(--danger-bg);
+  color:var(--danger);
 }
 
-.btn-danger:hover{
-  background:#ffe2df;
+.btn-danger:hover{background:#fadfd6}
+
+.form-group{margin-bottom:16px}
+
+.form-group label{
+  display:block;
+  margin-bottom:6px;
+  color:var(--ink-soft);
+  font-weight:700;
 }
 
-.muted{
-  color:#788398;
-  line-height:1.6;
+input[type="text"],
+input[type="password"]{
+  width:100%;
+  padding:12px 14px;
+  border:1.5px solid var(--line-strong);
+  border-radius:10px;
+  background:#fff;
+  color:var(--ink);
+  font-size:1rem;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus{
+  outline:none;
+  border-color:var(--leaf-500);
+  box-shadow:0 0 0 4px rgba(82,123,73,.16);
+}
+
+input[type="checkbox"]{
+  width:auto;
+  accent-color:var(--leaf-600);
+}
+
+.link-text{
+  margin-top:16px;
+  color:var(--ink-muted);
+  text-align:center;
+}
+
+.link-text a{
+  color:var(--leaf-600);
+  font-weight:800;
+  text-decoration:none;
+}
+
+.link-text a:hover{text-decoration:underline}
+
+.msg{
+  min-height:24px;
+  margin-top:12px;
+  text-align:center;
+  font-weight:700;
+}
+
+.msg.error{color:var(--danger)}
+
+.msg.success{color:var(--success)}
+
+/* 5. Cards and page layout ----------------------------------------------- */
+.container{
+  width:100%;
+  max-width:500px;
+  padding:0 20px 48px;
 }
 
 .page-container{
@@ -436,9 +364,20 @@ input[type="password"]:focus{
   padding:0 20px 48px;
 }
 
-.leaderboard-page,
-.admin-page{
-  padding:36px;
+.card{
+  padding:32px;
+  margin-bottom:20px;
+  border:1px solid var(--line);
+  border-top:5px solid var(--banana-400);
+  border-radius:var(--radius);
+  background:#fff;
+  box-shadow:var(--shadow);
+}
+
+.card h2{
+  margin-bottom:24px;
+  color:var(--leaf-900);
+  text-align:center;
 }
 
 .page-heading{
@@ -452,21 +391,201 @@ input[type="password"]:focus{
 .page-heading h1,
 .admin-page h1{
   margin:4px 0 8px;
-  color:#263246;
+  color:var(--leaf-900);
   font-size:2rem;
 }
 
 .eyebrow{
-  color:#5277c6;
+  color:var(--leaf-500);
   font-size:.75rem;
   font-weight:800;
   letter-spacing:.14em;
+}
+
+/* 6. Game screen --------------------------------------------------------- */
+.game-container{
+  width:100%;
+  max-width:700px;
+  padding:0 20px 48px;
+}
+
+.user-info{
+  margin-bottom:20px;
+  color:var(--ink-soft);
+  text-align:center;
+}
+
+.game-tagline{
+  margin-top:8px;
+  color:var(--leaf-500);
+  font-size:.95rem;
+  font-weight:700;
+}
+
+.game-card{
+  padding:32px;
+  border:1px solid var(--line);
+  border-top:5px solid var(--leaf-500);
+  border-radius:var(--radius);
+  background:#fff;
+  box-shadow:var(--shadow);
+  text-align:center;
+}
+
+.game-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:24px;
+}
+
+.game-header h2{
+  color:var(--leaf-900);
+  font-size:1.35rem;
+}
+
+.game-stats{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.score{
+  padding:8px 16px;
+  border-radius:20px;
+  background:var(--banana-100);
+  color:#7a5a00;
+  font-weight:800;
+  white-space:nowrap;
+}
+
+.game-timer{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 13px;
+  border:1px solid var(--banana-200);
+  border-radius:20px;
+  background:var(--banana-100);
+  color:#806719;
+  font-variant-numeric:tabular-nums;
+  font-weight:800;
+  white-space:nowrap;
+  transition:background .2s ease,color .2s ease;
+}
+
+.game-timer.is-urgent,
+.game-timer.is-expired{
+  border-color:#efc0a9;
+  background:var(--danger-bg);
+  color:var(--danger);
+}
+
+#banana-img{
+  display:block;
+  max-width:100%;
+  height:auto;
+  margin:20px auto;
+  border:2px solid var(--line);
+  border-radius:12px;
+  background:var(--leaf-050);
+}
+
+.answer-box{
+  display:flex;
+  gap:10px;
+  max-width:400px;
+  margin:24px auto;
+}
+
+.answer-box input{flex:1}
+
+.answer-box .btn{
+  width:auto;
+  padding:10px 24px;
+}
+
+.game-msg{
+  min-height:24px;
+  margin:12px 0;
+  font-weight:700;
+}
+
+.game-msg.correct{color:var(--success)}
+
+.game-msg.wrong{color:var(--danger)}
+
+.next-btn{
+  width:auto;
+  padding:10px 32px;
+  background:var(--leaf-500);
+  color:#fff;
+}
+
+.next-btn:hover{background:var(--leaf-600)}
+
+/* Start screen: shown before the first puzzle is requested. */
+.start-panel{
+  padding:16px 0 8px;
+}
+
+.start-icon{
+  font-size:3rem;
+  line-height:1;
+}
+
+.start-panel h3{
+  margin:16px 0 10px;
+  color:var(--leaf-900);
+  font-size:1.4rem;
+}
+
+.start-panel .muted{
+  max-width:420px;
+  margin:0 auto;
+}
+
+.start-rules{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  margin:20px 0 24px;
+  padding:0;
+  list-style:none;
+}
+
+.start-rules li{
+  padding:7px 14px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--leaf-050);
+  color:var(--ink-soft);
+  font-size:.9rem;
+  font-weight:700;
+}
+
+.start-btn{
+  width:auto;
+  min-width:220px;
+  padding:13px 34px;
+}
+
+/* 7. Leaderboard and admin ----------------------------------------------- */
+.leaderboard-page,
+.admin-page{
+  padding:36px;
 }
 
 .leaderboard-play{
   width:auto;
   text-decoration:none;
   white-space:nowrap;
+}
+
+.leaderboard-status{
+  margin:10px 0 0;
 }
 
 .leaderboard-list{
@@ -483,20 +602,20 @@ input[type="password"]:focus{
   align-items:center;
   gap:14px;
   padding:14px 16px;
-  border:1px solid #edf0f5;
+  border:1px solid var(--line);
   border-radius:12px;
-  background:#fbfcfe;
+  background:var(--leaf-050);
 }
 
 .leaderboard-rank{
-  color:#8a96aa;
+  color:var(--ink-muted);
   font-size:.85rem;
   font-weight:800;
 }
 
 .leaderboard-username{
   overflow:hidden;
-  color:#2d3b53;
+  color:var(--ink);
   font-weight:700;
   text-overflow:ellipsis;
 }
@@ -505,14 +624,13 @@ input[type="password"]:focus{
   min-width:52px;
   padding:7px 12px;
   border-radius:999px;
-  background:#edf3ff;
-  color:#2454c6;
+  background:var(--banana-100);
+  color:#7a5a00;
+  font-weight:800;
   text-align:center;
 }
 
-.admin-page > .muted{
-  margin:10px 0 24px;
-}
+.admin-page > .muted{margin:10px 0 24px}
 
 .admin-stats{
   display:grid;
@@ -525,21 +643,22 @@ input[type="password"]:focus{
   display:grid;
   gap:12px;
   padding:18px;
-  border:1px solid #e9edf4;
+  border:1px solid var(--line);
   border-radius:12px;
-  color:#788398;
+  background:var(--leaf-050);
+  color:var(--ink-muted);
 }
 
 .admin-stat strong{
-  color:#263246;
+  color:var(--leaf-900);
   font-size:1.8rem;
 }
 
 .admin-note{
   padding:14px 16px;
   border-radius:10px;
-  background:#f3f6fb;
-  color:#69758a;
+  background:var(--leaf-050);
+  color:var(--ink-soft);
   line-height:1.55;
 }
 
@@ -550,131 +669,9 @@ input[type="password"]:focus{
   text-decoration:none;
 }
 
-.game-page{
-  background:
-    radial-gradient(ellipse at 10% 12%,rgba(255,215,74,.16),transparent 25%),
-    linear-gradient(135deg,#fff9e8 0%,#edf6df 100%);
-}
-
-.game-page .site-header{
-  background:#284b35;
-  box-shadow:0 3px 14px rgba(34,65,43,.18);
-}
-
-.game-page .brand{
-  color:#ffe16b;
-}
-
-.game-page .site-nav a{
-  color:#e4eedf;
-}
-
-.game-page .site-nav a:hover,
-.game-page .site-nav a[aria-current="page"]{
-  background:rgba(255,255,255,.13);
-  color:#ffe16b;
-}
-
-.game-page .profile-trigger{
-  border-color:rgba(255,255,255,.2);
-  background:#365d43;
-  color:#fff;
-}
-
-.game-page .profile-trigger:hover{
-  background:#416b4f;
-}
-
-.game-page .avatar{
-  background:#ffe16b;
-  color:#284b35;
-}
-
-.game-page .game-container{
-  position:relative;
-}
-
-.game-tagline{
-  margin-top:8px;
-  color:#52754c;
-  font-size:.95rem;
-  font-weight:700;
-}
-
-.game-page .game-card{
-  border:1px solid #e6edcf;
-  border-top:5px solid #83a843;
-  border-radius:18px;
-  background:rgba(255,255,255,.94);
-  box-shadow:0 14px 36px rgba(51,77,43,.12);
-}
-
-.game-page .game-header h2{
-  color:#304c33;
-}
-
-.game-stats{
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-
-.game-page .score{
-  background:#f0f5e8;
-  color:#54743b;
-}
-
-.game-timer{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  padding:8px 13px;
-  border:1px solid #f0df9e;
-  border-radius:20px;
-  background:#fff8dc;
-  color:#806719;
-  font-variant-numeric:tabular-nums;
-  font-weight:800;
-  transition:background .2s ease,color .2s ease;
-}
-
-.game-timer.is-urgent,
-.game-timer.is-expired{
-  border-color:#efc0a9;
-  background:#fff0e8;
-  color:#b64b2b;
-}
-
-.game-page #banana-img{
-  border-color:#e8edda;
-  background:#fbfdf7;
-}
-
-.game-page .answer-box input:focus{
-  border-color:#83a843;
-}
-
-.game-page .answer-box .btn{
-  background:#dcae22;
-  color:#30280c;
-}
-
-.game-page .answer-box .btn:hover{
-  background:#c99b16;
-}
-
-.game-page .next-btn{
-  background:#527b49;
-}
-
-.game-page .next-btn:hover{
-  background:#3f6538;
-}
-
+/* 8. Responsive rules ---------------------------------------------------- */
 @media(max-width:680px){
-  .site-header{
-    padding:0 14px;
-  }
+  .site-header{padding:0 14px}
 
   .header-inner{
     min-height:64px;
@@ -683,9 +680,7 @@ input[type="password"]:focus{
     padding:12px 0;
   }
 
-  .brand{
-    font-size:1.05rem;
-  }
+  .brand{font-size:1.05rem}
 
   .site-nav{
     order:3;
@@ -699,13 +694,9 @@ input[type="password"]:focus{
     white-space:nowrap;
   }
 
-  .profile-trigger{
-    margin-left:auto;
-  }
+  .profile-trigger{margin-left:auto}
 
-  .game-container{
-    max-width:600px;
-  }
+  .game-container{max-width:600px}
 
   .game-header{
     align-items:flex-start;
@@ -717,21 +708,22 @@ input[type="password"]:focus{
     justify-content:flex-end;
   }
 
-  .game-page .game-card{
-    padding:24px 18px;
-  }
+  .game-card{padding:24px 18px}
 
   .leaderboard-page,
-  .admin-page{
-    padding:24px 20px;
-  }
+  .admin-page{padding:24px 20px}
 
   .page-heading{
     align-items:flex-start;
     flex-direction:column;
   }
 
-  .admin-stats{
-    grid-template-columns:1fr;
+  .admin-stats{grid-template-columns:1fr}
+
+  .answer-box{flex-direction:column}
+
+  .answer-box .btn{
+    width:100%;
+    padding:12px;
   }
 }
