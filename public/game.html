@@ -42,24 +42,38 @@
       <div class="game-header">
         <h2>Guess the Answer</h2>
         <div class="game-stats">
-          <div class="game-timer" id="game-timer" role="timer" aria-label="Time remaining: 30 seconds">
+          <div class="game-timer" id="game-timer" role="timer" aria-label="Timer starts when the game begins">
             <span aria-hidden="true">⏱</span>
-            <span id="timer-display">0:30</span>
+            <span id="timer-display">--:--</span>
           </div>
           <div class="score">Score: <span id="score">0</span></div>
         </div>
       </div>
 
-      <img id="banana-img" src="" alt="Banana puzzle">
-
-      <div class="answer-box">
-        <input type="text" id="answer-input" placeholder="Enter your answer...">
-        <button class="btn" id="submit-answer">Submit</button>
+      <div class="start-panel" id="start-panel">
+        <p class="start-icon" aria-hidden="true">🍌</p>
+        <h3>Ready to play?</h3>
+        <p class="muted">
+          Each puzzle shows a grid of banana equations with one number missing.
+          Work it out and type the answer before the timer runs out.
+        </p>
+        <ul class="start-rules">
+          <li>⏱ 30 seconds per puzzle</li>
+          <li>✅ +1 point per correct answer</li>
+          <li>🍌 Endless puzzles</li>
+        </ul>
+        <button class="btn start-btn" id="start-btn">Start game</button>
       </div>
 
-      <p class="game-msg" id="game-msg"></p>
-
-      <button class="btn next-btn" id="next-btn">Next Puzzle</button>
+      <div class="play-area" id="play-area" hidden>
+        <img id="banana-img" src="" alt="Banana puzzle">
+        <div class="answer-box">
+          <input type="text" id="answer-input" placeholder="Enter your answer...">
+          <button class="btn" id="submit-answer">Submit</button>
+        </div>
+        <p class="game-msg" id="game-msg"></p>
+        <button class="btn next-btn" id="next-btn">Next Puzzle</button>
+      </div>
     </div>
 
     <div class="card" id="login-prompt" style="display:none;max-width:400px;margin:0 auto;">
