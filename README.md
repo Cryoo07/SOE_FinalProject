@@ -19,7 +19,7 @@ a public leaderboard. An admin-only section shows aggregate usage figures.
 |---|---|
 | Accounts | Register / login, bcrypt password hashing (cost 12), duplicate-username handling |
 | Sessions | Server-side session + `httpOnly` `SameSite=Lax` cookie, ID regenerated on login, 30-day "remember me" |
-| Game | Puzzle image + free-text answer, 30-second round, server-enforced round expiry |
+| Game | Start screen, then puzzle image + free-text answer, 30-second round, server-enforced round expiry |
 | Scoring | Cumulative score kept in the session, one `scores` row written per completed round |
 | Leaderboard | Top 10 players by best score |
 | Profile | Account type, join date, best score, puzzles played, sign out |
