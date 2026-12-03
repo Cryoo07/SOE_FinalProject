@@ -15,6 +15,9 @@ let timerInterval = null;
 const userWelcome = document.getElementById('user-welcome');
 const gameCard = document.getElementById('game-card');
 const loginPrompt = document.getElementById('login-prompt');
+const startPanel = document.getElementById('start-panel');
+const playArea = document.getElementById('play-area');
+const startBtn = document.getElementById('start-btn');
 const bananaImg = document.getElementById('banana-img');
 const answerInput = document.getElementById('answer-input');
 const submitBtn = document.getElementById('submit-answer');
@@ -59,11 +62,36 @@ async function init() {
     gameCard.style.display = 'block';
     loginPrompt.style.display = 'none';
     if (scoreSpan) scoreSpan.textContent = user.score;
-    await loadPuzzle();
+    showStartScreen();
   } catch (error) {
     console.error(error);
     showLoginRequired('Server unavailable');
   }
+}
+
+// The puzzle is only requested after the player presses Start, so the 30-second
+// round never begins while the tab is idle.
+function showStartScreen() {
+  currentToken = null;
+  stopRoundTimer();
+  setControlsEnabled(false);
+  if (startPanel) startPanel.hidden = false;
+  if (playArea) playArea.hidden = true;
+  if (timerDisplay) timerDisplay.textContent = '--:--';
+  if (gameTimer) {
+    gameTimer.classList.remove('is-urgent', 'is-expired');
+    gameTimer.setAttribute('aria-label', 'Timer starts when the game begins');
+  }
+  if (gameMsg) {
+    gameMsg.textContent = '';
+    gameMsg.className = 'game-msg';
+  }
+}
+
+async function startGame() {
+  if (startPanel) startPanel.hidden = true;
+  if (playArea) playArea.hidden = false;
+  await loadPuzzle();
 }
 
 async function loadPuzzle() {
@@ -181,6 +209,9 @@ async function checkAnswer() {
 
 if (submitBtn) {
   submitBtn.onclick = () => { checkAnswer(); };
+}
+if (startBtn) {
+  startBtn.onclick = () => { startGame(); };
 }
 if (answerInput) {
   answerInput.addEventListener('keydown', function (e) {
